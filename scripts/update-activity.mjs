@@ -25,10 +25,9 @@ const outDir = args.includes('--out') ? resolve(args[args.indexOf('--out') + 1])
 const LOGIN = process.env.PROFILE_LOGIN || 'Izoo-dev';
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
 
-const THEMES = {
-  dark: { bg: '#05060A', panel: '#0A0C13', line: '#1B2030', text: '#F4F6FF', muted: '#8C94AB', blue: '#2B8CFF', heat: ['#0E111A', '#123173', '#1B54C4', '#2B8CFF', '#A9CEFF'] },
-  light: { bg: '#F6F7FB', panel: '#FFFFFF', line: '#D9DEEA', text: '#0A0C14', muted: '#566078', blue: '#0A63E8', heat: ['#E6E9F2', '#C3D6FA', '#80ABF4', '#2F78EE', '#0A47B0'] },
-};
+// One look in both themes: the panel is a dark plate like the other pictures of the README.
+const PLATE = { bg: '#0B0A09', panel: '#171412', line: '#2F2924', text: '#F3EDE4', muted: '#A89F93', blue: '#6FB0FF', heat: ['#1F1B18', '#57452F', '#93724C', '#CDA26E', '#FFCF94'] };
+const THEMES = { dark: PLATE, light: PLATE };
 
 // ------------------------------------------------------------------------------------ text
 const atlas = JSON.parse(readFileSync(resolve(here, 'glyph-atlas.json'), 'utf8'));
@@ -151,7 +150,7 @@ function render(data, theme) {
   const H = hasLang ? 504 : 400;
   let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" fill="none" role="img" aria-label="Public GitHub activity: ${data.contributions} contributions in the last year, ${data.publicRepos} public repositories"><title>Public GitHub activity${data.sample ? ' (QA sample data)' : ''}</title>`;
   s += `<style>.col{animation:cx3-col .5s ease-out both}@keyframes cx3-col{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion: reduce){.col{animation:none}}</style>`;
-  s += `<rect width="${W}" height="${H}" fill="${t.bg}"/><rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" stroke="${t.line}"/>`;
+  s += `<path d="M34 0H${W - 34}L${W} 34V${H - 34}L${W - 34} ${H}H34L0 ${H - 34}V34Z" fill="${t.bg}"/>`;
   s += text('Public activity', { font: 'mono500', size: 14, x: L, y: 56, fill: t.blue, tracking: 0.02 });
   s += text(`/  Last 12 months${data.sample ? '  /  QA sample data' : ''}`, { font: 'mono400', size: 14, x: L + width('Public activity', 'mono500', 14, 0.02) + 14, y: 56, fill: t.muted, tracking: 0.02 });
   s += text(`Updated ${data.generatedAt}`, { font: 'mono400', size: 14, x: R, y: 56, fill: t.muted, anchor: 'end', tracking: 0.02 });
@@ -249,7 +248,7 @@ function readmeBlock(data) {
     return `${START}\n<!-- Hidden until public activity exists. Generated ${data.generatedAt} from public data only. -->\n${END}`;
   }
   return `${START}
-<h3><code>04</code>&nbsp; Public activity</h3>
+### Public activity
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/generated/activity-dark.svg">
